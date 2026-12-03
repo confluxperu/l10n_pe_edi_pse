@@ -222,6 +222,7 @@ class AccountEdiFormat(models.Model):
 
         for line in invoice.line_ids.filtered(lambda x: x.display_type in ["product","rounding"]):
             if invoice.is_invoice(True):
+                is_exo_or_unaffected = False
                 if line.display_type == "rounding":
                     cash_rounding += line.amount_currency
                     continue
@@ -233,14 +234,17 @@ class AccountEdiFormat(models.Model):
                     tax.l10n_pe_edi_tax_code in ["9997"] for tax in line.tax_ids
                 ):
                     conflux_dte['total_exonerada'] += line.price_subtotal
+                    is_exo_or_unaffected = True
                 elif any(
                     tax.l10n_pe_edi_tax_code in ["9998"] for tax in line.tax_ids
                 ):
                     conflux_dte['total_inafecta'] += line.price_subtotal
+                    is_exo_or_unaffected = True
                 elif any(
                     tax.l10n_pe_edi_tax_code in ["9995"] for tax in line.tax_ids
                 ):
                     conflux_dte['total_exportacion'] += line.price_subtotal
+                    is_exo_or_unaffected = True
 
                 if line.price_subtotal<0 and line.l10n_pe_edi_allowance_charge_reason_code in ('02','00'):
                     descuento_importe_02+=abs(line.price_subtotal)
