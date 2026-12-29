@@ -43,6 +43,7 @@ class LogisticDespatch(models.Model):
         res = super(LogisticDespatch, self)._l10n_pe_prepare_dte()
         res['tipo_de_guia'] = self.l10n_pe_edi_type or '31'
         if res['tipo_de_guia']=='31':
+            res['nombre_de_archivo'] = '%s-31-%s' % (self.company_id.vat,self.name)
             #if self.l10n_pe_edi_despatch_description!= None and self.l10n_pe_edi_despatch_description!= "":
             res['detalle_de_bienes_a_transportar'] = self.l10n_pe_edi_despatch_description or ""
             res['tuc_vehiculo_principal'] = self.l10n_pe_edi_vehicle_tuc
